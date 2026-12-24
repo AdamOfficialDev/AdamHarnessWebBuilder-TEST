@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "updatedAt": 1798117380098,
+  "architecture": [
+    "Website Builder Agent Harness (TypeScript\/Node.js, ESM NodeNext) dengan profil otonomi default sandbox_with_approval. Arsitektur modular: src\/contracts\/types.ts, src\/guards\/* (schemaValidator, doomLoopGuard circular-safe, pathAndCommandGuard, contextHygiene), src\/memory\/workspaceStore.ts (state ter-isolasi per-run), src\/observability\/traceLogger.ts, src\/tools\/* (ToolRegistry paralel untuk read-onl"
+  ],
+  "conventions": [],
+  "commands": [
+    "npm run typecheck && npm run build && npm test && npm run dry-run"
+  ],
+  "known_issues": []
+}

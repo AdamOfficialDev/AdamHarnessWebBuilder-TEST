@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "harnessName": "website-builder-agent-harness",
+  "version": "1.0.0",
+  "defaultAutonomyProfile": "sandbox_with_approval",
+  "tools": [
+    {
+      "name": "list_project_files",
+      "description": "Menampilkan daftar file website di dalam workspace sandbox secara read-only.",
+      "isReadOnly": true,
+      "isMutating": false,
+      "riskLevel": "low",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dir": {
+            "type": "string",
+            "description": "Opsional: subfolder relatif untuk memfilter daftar file (contoh: styles)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "description": "Daftar path file relatif yang ditemukan.",
+            "items": { "type": "string", "description": "Path file relatif." }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Jumlah file yang ditemukan."
+          }
+        },
+        "required": ["files", "total"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_project_file",
+      "description": "Membaca isi satu file website relatif di dalam workspace sandbox.",
+      "isReadOnly": true,
+      "isMutating": false,
+      "riskLevel": "low",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relatif file proyek (contoh: index.html atau styles/main.css).",
+            "minLength": 1
+          }
+        },
+        "required": ["path"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Path file yang dibaca." },
+          "content": { "type": "string", "description": "Isi teks file." },
+          "lineCount": { "type": "integer", "description": "Jumlah baris file." }
+        },
+        "required": ["path", "content", "lineCount"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "inspect_design_tokens",
+      "description": "Memeriksa palet warna, tipografi, dukungan dark mode, dan status design brief website.",
+      "isReadOnly": true,
+      "isMutating": false,
+      "riskLevel": "low",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Opsional: path file JSON token desain (default: design-tokens.json)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "palette": { "type": "object", "description": "Pasangan nama warna dan nilai hex." },
+          "fonts": {
+            "type": "array",
+            "description": "Daftar font yang digunakan.",
+            "items": { "type": "string", "description": "Nama font." }
+          },
+          "hasDarkMode": { "type": "boolean", "description": "Apakah token menyediakan dark mode." },
+          "briefPresent": { "type": "boolean", "description": "Apakah design brief sudah tersimpan." }
+        },
+        "required": ["palette", "fonts", "hasDarkMode", "briefPresent"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "audit_html_structure",
+      "description": "Mengaudit kelengkapan semantik, aksesibilitas dasar, meta viewport, dan tautan lokal file HTML.",
+      "isReadOnly": true,
+      "isMutating": false,
+      "riskLevel": "low",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relatif file HTML yang akan diaudit (contoh: index.html).",
+            "minLength": 1
+          }
+        },
+        "required": ["path"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Path HTML yang diaudit." },
+          "score": { "type": "integer", "description": "Skor kesehatan HTML 0-100." },
+          "issues": {
+            "type": "array",
+            "description": "Daftar temuan masalah.",
+            "items": { "type": "string", "description": "Deskripsi masalah." }
+          },
+          "checksPassed": {
+            "type": "array",
+            "description": "Daftar pemeriksaan yang lulus.",
+            "items": { "type": "string", "description": "Deskripsi check lulus." }
+          }
+        },
+        "required": ["path", "score", "issues", "checksPassed"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "save_design_brief",
+      "description": "Menyimpan atau memperbarui rencana desain (design brief) website di state sandbox.",
+      "isReadOnly": false,
+      "isMutating": true,
+      "riskLevel": "medium",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteName": {
+            "type": "string",
+            "description": "Nama website atau brand.",
+            "minLength": 2
+          },
+          "themeMode": {
+            "type": "string",
+            "description": "Mode tema utama website.",
+            "enum": ["light", "dark", "system"]
+          },
+          "primaryColor": {
+            "type": "string",
+            "description": "Warna utama dalam format hex (contoh: #8B4513)."
+          },
+          "sections": {
+            "type": "array",
+            "description": "Daftar bagian/section halaman website.",
+            "items": { "type": "string", "description": "Nama section." }
+          },
+          "goal": {
+            "type": "string",
+            "description": "Opsional: tujuan utama website."
+          }
+        },
+        "required": ["siteName", "themeMode", "primaryColor", "sections"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "saved": { "type": "boolean", "description": "Status penyimpanan brief." },
+          "siteName": { "type": "string", "description": "Nama situs tersimpan." },
+          "sectionCount": { "type": "integer", "description": "Jumlah section." }
+        },
+        "required": ["saved", "siteName", "sectionCount"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "write_project_file",
+      "description": "Membuat atau memperbarui file website di dalam workspace sandbox setelah melewati izin.",
+      "isReadOnly": false,
+      "isMutating": true,
+      "riskLevel": "high",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relatif file proyek yang akan ditulis (contoh: index.html).",
+            "minLength": 1
+          },
+          "content": {
+            "type": "string",
+            "description": "Isi teks lengkap file."
+          }
+        },
+        "required": ["path", "content"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Path file yang ditulis." },
+          "bytesWritten": { "type": "integer", "description": "Jumlah byte yang ditulis." },
+          "action": {
+            "type": "string",
+            "description": "Apakah file baru dibuat atau diperbarui.",
+            "enum": ["created", "updated"]
+          }
+        },
+        "required": ["path", "bytesWritten", "action"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_project_file",
+      "description": "Menghapus satu file website dari workspace sandbox setelah mendapat persetujuan.",
+      "isReadOnly": false,
+      "isMutating": true,
+      "riskLevel": "high",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relatif file proyek yang akan dihapus.",
+            "minLength": 1
+          }
+        },
+        "required": ["path"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Path file yang dihapus." },
+          "deleted": { "type": "boolean", "description": "Apakah file berhasil dihapus." }
+        },
+        "required": ["path", "deleted"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "run_build_check",
+      "description": "Menjalankan pemeriksaan lint, typecheck, build, atau preview_check secara deterministik pada sandbox.",
+      "isReadOnly": false,
+      "isMutating": true,
+      "riskLevel": "medium",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "checkType": {
+            "type": "string",
+            "description": "Jenis pemeriksaan allowlist yang diizinkan.",
+            "enum": ["lint", "typecheck", "build", "preview_check"]
+          }
+        },
+        "required": ["checkType"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "checkType": { "type": "string", "description": "Jenis pemeriksaan yang dijalankan." },
+          "passed": { "type": "boolean", "description": "True jika nol diagnostik error." },
+          "diagnostics": {
+            "type": "array",
+            "description": "Daftar temuan pemeriksaan.",
+            "items": { "type": "string", "description": "Satu baris temuan." }
+          }
+        },
+        "required": ["checkType", "passed", "diagnostics"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
